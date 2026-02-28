@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小学六年级语文作业AI批改</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E88E5',
+                        secondary: '#FF9800',
+                        success: '#4CAF50',
+                        danger: '#F44336',
+                        light: '#E3F2FD',
+                        dark: '#0D47A1'
+                    },
+                    fontFamily: {
+                        sans: ['Arial', 'sans-serif']
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .btn-shadow {
+                box-shadow: 0 4px 6px rgba(30, 136, 229, 0.3);
+            }
+            .card-shadow {
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .camera-overlay {
+                background: linear-gradient(0deg, rgba(30, 136, 229, 0.7) 0%, rgba(30, 136, 229, 0.3) 100%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 页面容器 -->
+    <div id="app" class="max-w-md mx-auto h-screen bg-white shadow-lg relative overflow-hidden">
+        <!-- 首页 -->
+        <div id="home-page" class="page active h-full flex flex-col">
+            <!-- 顶部欢迎区 -->
+            <div class="bg-primary text-white p-6 rounded-b-3xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-full -ml-10 -mb-10"></div>
+                
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-shadow">语文作业AI批改</h1>
+                        <p class="text-sm opacity-90">小学六年级专用</p>
+                    </div>
+                    <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/5769a31651914472b3bbd6b5f9059b86~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=202602282325024C9CA22DA639DDBDD3A8&rrcfp=f06b921b&x-expires=1774884336&x-signature=oVn8H3Wa1zWjzVuElWRO3QbvqD8%3D" alt="Logo" class="w-16 h-16">
+                </div>
+                
+                <div class="flex items-center space-x-2 bg-white bg-opacity-20 rounded-full px-4 py-2">
+                    <i class="fa fa-user-circle text-xl"></i>
+                    <span>欢迎使用，小明同学</span>
+                </div>
+            </div>
+            
+            <!-- 主要功能区 -->
+            <div class="flex-1 p-6">
+                <!-- 快速开始卡片 -->
+                <div class="bg-light rounded-2xl p-6 mb-6 card-shadow">
+                    <h2 class="text-xl font-bold text-primary mb-4">快速开始</h2>
+                    <p class="text-gray-600 mb-6">拍照上传你的语文作业，AI将自动批改并整理错题</p>
+                    
+                    <button id="start-camera-btn" class="w-full bg-primary hover:bg-dark text-white py-4 rounded-full text-lg font-bold btn-shadow transition-all duration-300 flex items-center justify-center">
+                        <i class="fa fa-camera mr-2"></i>
+                        开始拍照
+                    </button>
+                </div>
+                
+                <!-- 功能介绍卡片 -->
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white rounded-xl p-4 card-shadow border border-gray-100">
+                        <div class="w-12 h-12 bg-light rounded-full flex items-center justify-center mb-3">
+                            <i class="fa fa-check-circle text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">智能批改</h3>
+                        <p class="text-xs text-gray-500">自动识别并批改作业</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-4 card-shadow border border-gray-100">
+                        <div class="w-12 h-12 bg-light rounded-full flex items-center justify-center mb-3">
+                            <i class="fa fa-bar-chart text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">分数统计</h3>
+                        <p class="text-xs text-gray-500">计算得分并生成报告</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-4 card-shadow border border-gray-100">
+                        <div class="w-12 h-12 bg-light rounded-full flex items-center justify-center mb-3">
+                            <i class="fa fa-book text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">错题集</h3>
+                        <p class="text-xs text-gray-500">自动整理错题方便复习</p>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl p-4 card-shadow border border-gray-100">
+                        <div class="w-12 h-12 bg-light rounded-full flex items-center justify-center mb-3">
+                            <i class="fa fa-line-chart text-primary text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-gray-800">学习分析</h3>
+                        <p class="text-xs text-gray-500">分析知识掌握情况</p>
+                    </div>
+                </div>
+                
+                <!-- 最近批改记录 -->
+                <div class="bg-white rounded-xl p-5 card-shadow border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-bold text-gray-800">最近批改</h3>
+                        <a href="#" class="text-primary text-sm">查看全部</a>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">第六单元练习</p>
+                                <p class="text-xs text-gray-500">2023-06-15 16:30</p>
+                            </div>
+                            <span class="text-success font-bold">92分</span>
+                        </div>
+                        
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <p class="font-medium">古诗词默写</p>
+                                <p class="text-xs text-gray-500">2023-06-12 18:45</p>
+                            </div>
+                            <span class="text-success font-bold">88分</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部导航 -->
+            <nav class="bg-white border-t border-gray-200 py-3 px-6">
+                <div class="flex justify-around">
+                    <button class="nav-btn active flex flex-col items-center text-primary">
+                        <i class="fa fa-home text-xl"></i>
+                        <span class="text-xs mt-1">首页</span>
+                    </button>
+                    
+                    <button class="nav-btn flex flex-col items-center text-gray-400" onclick="showPage('wrong-questions-page')">
+                        <i class="fa fa-book text-xl"></i>
+                        <span class="text-xs mt-1">错题集</span>
+                    </button>
+                    
+                    <button class="nav-btn flex flex-col items-center text-gray-400" onclick="showPage('profile-page')">
+                        <i class="fa fa-user text-xl"></i>
+                        <span class="text-xs mt-1">我的</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+        
+        <!-- 拍照页面 -->
+        <div id="camera-page" class="page hidden h-full flex flex-col">
+            <div class="relative flex-1 bg-black">
+                <!-- 摄像头预览区域 -->
+                <video id="camera-preview" class="absolute inset-0 w-full h-full object-cover"></video>
+                
+                <!-- 拍照指导覆盖层 -->
+                <div class="absolute inset-0 camera-overlay flex flex-col items-center justify-center">
+                    <div class="w-4/5 h-2/3 border-4 border-white rounded-lg relative">
+                        <div class="absolute -top-1 -left-1 w-6 h-6 border-t-4 border-l-4 border-white"></div>
+                        <div class="absolute -top-1 -right-1 w-6 h-6 border-t-4 border-r-4 border-white"></div>
+                        <div class="absolute -bottom-1 -left-1 w-6 h-6 border-b-4 border-l-4 border-white"></div>
+                        <div class="absolute -bottom-1 -right-1 w-6 h-6 border-b-4 border-r-4 border-white"></div>
+                    </div>
+                    
+                    <p class="text-white text-lg mt-6 font-bold">将作业放入框内扫描</p>
+                    <p class="text-white text-sm mt-2">保持光线充足，避免阴影</p>
+                </div>
+                
+                <!-- 拍照控制按钮 -->
+                <div class="absolute bottom-0 left-0 right-0 p-6 flex justify-between items-center">
+                    <button id="gallery-btn" class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg">
+                        <i class="fa fa-image text-primary text-xl"></i>
+                    </button>
+                    
+                    <button id="capture-btn" class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg">
+                        <div class="w-12 h-12 bg-primary rounded-full"></div>
+                    </button>
+                    
+                    <button class="w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg">
+                        <i class="fa fa-cog text-primary text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- 隐藏的文件输入 -->
+                <input type="file" id="gallery-input" accept="image/*" class="hidden">
+                
+                <!-- 返回按钮 -->
+                <button class="absolute top-6 left-6 w-10 h-10 bg-black bg-opacity-50 rounded-full flex items-center justify-center text-white" onclick="showPage('home-page')">
+                    <i class="fa fa-arrow-left text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 批改结果页面 -->
+        <div id="result-page" class="page hidden h-full flex flex-col">
+            <!-- 顶部结果栏 -->
+            <div class="bg-success text-white p-6">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xl font-bold">批改完成</h2>
+                    <span class="text-sm opacity-80">2023-06-16 15:20</span>
+                </div>
+                
+                <div class="flex items-end">
+                    <span class="text-4xl font-bold">92</span>
+                    <span class="text-xl mb-1">/100</span>
+                </div>
+                
+                <div class="mt-2 text-sm">
+                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded-full">正确率: 92%</span>
+                    <span class="bg-white bg-opacity-20 px-2 py-1 rounded-full ml-2">用时: 12秒</span>
+                </div>
+            </div>
+            
+            <!-- 批改详情 -->
+            <div class="flex-1 overflow-y-auto p-4">
+                <h3 class="font-bold text-gray-700 mb-3">批改详情</h3>
+                
+                <!-- 正确题目 -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                    <div class="flex items-center">
+                        <i class="fa fa-check-circle text-success mr-2"></i>
+                        <span class="font-medium">题目 1: 选择正确的拼音</span>
+                    </div>
+                    <div class="mt-2 pl-6">
+                        <p class="text-sm text-gray-500">原题: 明( )几时有</p>
+                        <p class="text-sm text-success">✓ 正确答案: míng</p>
+                        <p class="text-sm text-success">✓ 你的答案: míng</p>
+                    </div>
+                </div>
+                
+                <!-- 正确题目 -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                    <div class="flex items-center">
+                        <i class="fa fa-check-circle text-success mr-2"></i>
+                        <span class="font-medium">题目 2: 选择正确的字形</span>
+                    </div>
+                    <div class="mt-2 pl-6">
+                        <p class="text-sm text-gray-500">原题: ( )月几时有</p>
+                        <p class="text-sm text-success">✓ 正确答案: 明</p>
+                        <p class="text-sm text-success">✓ 你的答案: 明</p>
+                    </div>
+                </div>
+                
+                <!-- 错误题目 -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                    <div class="flex items-center">
+                        <i class="fa fa-times-circle text-danger mr-2"></i>
+                        <span class="font-medium">题目 3: 默写诗句</span>
+                    </div>
+                    <div class="mt-2 pl-6">
+                        <p class="text-sm text-gray-500">原题: 明月几时有</p>
+                        <p class="text-sm text-success">✓ 正确答案: 明月几时有</p>
+                        <p class="text-sm text-danger">✗ 你的答案: 明月几处有</p>
+                        <p class="text-xs bg-light p-2 rounded mt-2">
+                            <i class="fa fa-info-circle text-primary mr-1"></i>
+                            解析: "几时有"表示"什么时候有"，而"几处有"表示"什么地方有"，根据上下文应选择"几时有"。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 正确题目 -->
+                <div class="bg-gray-50 rounded-lg p-4 mb-3">
+                    <div class="flex items-center">
+                        <i class="fa fa-check-circle text-success mr-2"></i>
+                        <span class="font-medium">题目 4: 选择正确的解释</span>
+                    </div>
+                    <div class="mt-2 pl-6">
+                        <p class="text-sm text-gray-500">原题: "把酒问青天"中"把"的意思是</p>
+                        <p class="text-sm text-success">✓ 正确答案: 拿着</p>
+                        <p class="text-sm text-success">✓ 你的答案: 拿着</p>
+                    </div>
+                </div>
+                
+                <!-- 题型分析 -->
+                <div class="mt-6">
+                    <h3 class="font-bold text-gray-700 mb-3">题型分析</h3>
+                    <div class="bg-white rounded-lg p-4 card-shadow">
+                        <canvas id="question-type-chart" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 知识点分析 -->
+                <div class="mt-6 mb-6">
+                    <h3 class="font-bold text-gray-700 mb-3">知识点掌握情况</h3>
+                    <div class="bg-white rounded-lg p-4 card-shadow">
+                        <div class="space-y-3">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>拼音</span>
+                                    <span class="font-medium">90%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-success h-2 rounded-full" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>字形</span>
+                                    <span class="font-medium">85%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-success h-2 rounded-full" style="width: 85%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>古诗词</span>
+                                    <span class="font-medium">75%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-secondary h-2 rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>阅读理解</span>
+                                    <span class="font-medium">95%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-success h-2 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 底部操作按钮 -->
+            <div class="p-4 border-t border-gray-200">
+                <div class="flex space-x-4">
+                    <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-lg font-medium transition-colors duration-300" onclick="showPage('home-page')">
+                        返回首页
+                    </button>
+                    
+                    <button class="flex-1 bg-primary hover:bg-dark text-white py-3 rounded-lg font-medium transition-colors duration-300" onclick="showPage('wrong-questions-page')">
+                        查看错题集
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 错题集页面 -->
+        <div id="wrong-questions-page" class="page hidden h-full flex flex-col">
+            <!-- 顶部标题栏 -->
+            <div class="bg-primary text-white p-4 flex items-center justify-between">
+                <h2 class="text-xl font-bold">错题集</h2>
+                <div class="flex space-x-3">
+                    <button class="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="fa fa-filter"></i>
+                    </button>
+                    <button class="w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="fa fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 题型分类标签 -->
+            <div class="flex p-2 bg-gray-50 overflow-x-auto">
+                <button class="px-4 py-2 bg-primary text-white rounded-full text-sm whitespace-nowrap">
+                    全部
+                </button>
+                <button class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap ml-2">
+                    选择题
+                </button>
+                <button class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap ml-2">
+                    填空题
+                </button>
+                <button class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap ml-2">
+                    默写题
+                </button>
+                <button class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap ml-2">
+                    阅读理解
+                </button>
+            </div>
+            
+            <!-- 错题列表 -->
+            <div class="flex-1 overflow-y-auto p-4">
+                <!-- 错题卡片 -->
+                <div class="bg-white rounded-lg p-4 mb-4 card-shadow border border-gray-100">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="bg-light text-primary text-xs px-2 py-1 rounded-full">古诗词</span>
+                        <span class="text-xs text-gray-500">2023-06-16</span>
+                    </div>
+                    
+                    <h3 class="font-medium text-gray-800 mb-2">默写诗句</h3>
+                    <p class="text-sm text-gray-600 mb-3">原题: 明月几时有</p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg mb-3">
+                        <p class="text-sm text-danger mb-1">✗ 你的答案: 明月几处有</p>
+                        <p class="text-sm text-success">✓ 正确答案: 明月几时有</p>
+                    </div>
+                    
+                    <p class="text-xs bg-light p-2 rounded">
+                        <i class="fa fa-info-circle text-primary mr-1"></i>
+                        解析: "几时有"表示"什么时候有"，而"几处有"表示"什么地方有"，根据上下文应选择"几时有"。
+                    </p>
+                    
+                    <div class="flex justify-between mt-3">
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-bookmark-o mr-1"></i>
+                            标记
+                        </button>
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-refresh mr-1"></i>
+                            重练
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 错题卡片 -->
+                <div class="bg-white rounded-lg p-4 mb-4 card-shadow border border-gray-100">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="bg-light text-primary text-xs px-2 py-1 rounded-full">拼音</span>
+                        <span class="text-xs text-gray-500">2023-06-12</span>
+                    </div>
+                    
+                    <h3 class="font-medium text-gray-800 mb-2">选择正确的拼音</h3>
+                    <p class="text-sm text-gray-600 mb-3">原题: 低( )头思故乡</p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg mb-3">
+                        <p class="text-sm text-danger mb-1">✗ 你的答案: dī</p>
+                        <p class="text-sm text-success">✓ 正确答案: dǐ</p>
+                    </div>
+                    
+                    <p class="text-xs bg-light p-2 rounded">
+                        <i class="fa fa-info-circle text-primary mr-1"></i>
+                        解析: "低头"中的"低"应读作第三声dǐ，表示向下垂的意思。
+                    </p>
+                    
+                    <div class="flex justify-between mt-3">
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-bookmark mr-1"></i>
+                            已标记
+                        </button>
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-refresh mr-1"></i>
+                            重练
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 错题卡片 -->
+                <div class="bg-white rounded-lg p-4 mb-4 card-shadow border border-gray-100">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="bg-light text-primary text-xs px-2 py-1 rounded-full">阅读理解</span>
+                        <span class="text-xs text-gray-500">2023-06-10</span>
+                    </div>
+                    
+                    <h3 class="font-medium text-gray-800 mb-2">根据文章内容选择正确答案</h3>
+                    <p class="text-sm text-gray-600 mb-3">原题: 文章主要表达了作者怎样的思想感情？</p>
+                    
+                    <div class="bg-gray-50 p-3 rounded-lg mb-3">
+                        <p class="text-sm text-danger mb-1">✗ 你的答案: 对春天的喜爱</p>
+                        <p class="text-sm text-success">✓ 正确答案: 对故乡的思念</p>
+                    </div>
+                    
+                    <p class="text-xs bg-light p-2 rounded">
+                        <i class="fa fa-info-circle text-primary mr-1"></i>
+                        解析: 文章通过描写春天的景象，表达了作者对故乡的深深思念之情。
+                    </p>
+                    
+                    <div class="flex justify-between mt-3">
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-bookmark-o mr-1"></i>
+                            标记
+                        </button>
+                        <button class="text-primary text-sm flex items-center">
+                            <i class="fa fa-refresh mr-1"></i>
+                            重练
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 个人中心页面 -->
+        <div id="profile-page" class="page hidden h-full flex flex-col">
+            <!-- 顶部个人信息 -->
+            <div class="bg-primary text-white p-6 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white opacity-10 rounded-full -mr-10 -mt-10"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-white opacity-10 rounded-full -ml-10 -mb-10"></div>
+                
+                <div class="flex items-center">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-primary text-2xl font-bold">
+                        小明
+                    </div>
+                    
+                    <div class="ml-4">
+                        <h2 class="text-xl font-bold">小明同学</h2>
+                        <p class="text-sm opacity-80">小学六年级 · 三班</p>
+                    </div>
+                </div>
+                
+                <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                    <div>
+                        <p class="text-2xl font-bold">12</p>
+                        <p class="text-xs opacity-80">批改次数</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-2xl font-bold">89</p>
+                        <p class="text-xs opacity-80">平均分数</p>
+                    </div>
+                    
+                    <div>
+                        <p class="text-2xl font-bold">24</p>
+                        <p class="text-xs opacity-80">错题数量</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 功能菜单 -->
+            <div class="flex-1 p-4">
+                <div class="bg-white rounded-lg overflow-hidden card-shadow mb-6">
+                    <div class="p-4 border-b border-gray-100">
+                        <h3 class="font-bold text-gray-700">学习记录</h3>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-100">
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-bar-chart text-primary text-lg mr-3"></i>
+                                <span>学习报告</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-calendar text-primary text-lg mr-3"></i>
+                                <span>学习日历</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-line-chart text-primary text-lg mr-3"></i>
+                                <span>成绩趋势</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg overflow-hidden card-shadow mb-6">
+                    <div class="p-4 border-b border-gray-100">
+                        <h3 class="font-bold text-gray-700">设置</h3>
+                    </div>
+                    
+                    <div class="divide-y divide-gray-100">
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-user-circle text-primary text-lg mr-3"></i>
+                                <span>个人信息</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-bell text-primary text-lg mr-3"></i>
+                                <span>通知设置</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-question-circle text-primary text-lg mr-3"></i>
+                                <span>帮助与反馈</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 flex items-center justify-between text-left">
+                            <div class="flex items-center">
+                                <i class="fa fa-info-circle text-primary text-lg mr-3"></i>
+                                <span>关于我们</span>
+                            </div>
+                            <i class="fa fa-chevron-right text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-lg font-medium transition-colors duration-300">
+                    退出登录
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面切换功能
+        function showPage(pageId) {
+            // 隐藏所有页面
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+                page.classList.remove('active');
+            });
+            
+            // 显示选中的页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+                targetPage.classList.add('active');
+            }
+            
+            // 更新底部导航状态
+            updateNavState(pageId);
+        }
+        
+        // 更新底部导航状态
+        function updateNavState(pageId) {
+            // 重置所有导航按钮状态
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-primary');
+                btn.classList.add('text-gray-400');
+            });
+            
+            // 设置当前页面对应的导航按钮为激活状态
+            if (pageId === 'home-page') {
+                document.querySelectorAll('.nav-btn')[0].classList.remove('text-gray-400');
+                document.querySelectorAll('.nav-btn')[0].classList.add('text-primary');
+            } else if (pageId === 'wrong-questions-page') {
+                document.querySelectorAll('.nav-btn')[1].classList.remove('text-gray-400');
+                document.querySelectorAll('.nav-btn')[1].classList.add('text-primary');
+            } else if (pageId === 'profile-page') {
+                document.querySelectorAll('.nav-btn')[2].classList.remove('text-gray-400');
+                document.querySelectorAll('.nav-btn')[2].classList.add('text-primary');
+            }
+        }
+        
+        // 摄像头功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const startCameraBtn = document.getElementById('start-camera-btn');
+            const cameraPage = document.getElementById('camera-page');
+            const homePage = document.getElementById('home-page');
+            const cameraPreview = document.getElementById('camera-preview');
+            const captureBtn = document.getElementById('capture-btn');
+            
+            // 开始拍照按钮点击事件
+            startCameraBtn.addEventListener('click', function() {
+                showPage('camera-page');
+                startCamera();
+            });
+            
+            // 拍照按钮点击事件
+            captureBtn.addEventListener('click', function() {
+                captureImage();
+            });
+            
+            // 相册按钮点击事件
+            const galleryBtn = document.getElementById('gallery-btn');
+            const galleryInput = document.getElementById('gallery-input');
+            
+            galleryBtn.addEventListener('click', function() {
+                galleryInput.click();
+            });
+            
+            // 处理相册选择的图片
+            galleryInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(event) {
+                        // 停止摄像头
+                        if (cameraPreview.srcObject) {
+                            cameraPreview.srcObject.getTracks().forEach(track => {
+                                track.stop();
+                            });
+                        }
+                        
+                        // 创建一个图片元素来显示选择的图片
+                        const img = new Image();
+                        img.onload = function() {
+                            // 模拟批改过程
+                            simulateGrading();
+                        };
+                        img.src = event.target.result;
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // 启动摄像头
+            function startCamera() {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                        .then(function(stream) {
+                            cameraPreview.srcObject = stream;
+                            cameraPreview.play();
+                        })
+                        .catch(function(error) {
+                            console.error('无法访问摄像头: ', error);
+                            alert('无法访问摄像头，请检查权限设置');
+                            showPage('home-page');
+                        });
+                } else {
+                    alert('您的设备不支持摄像头功能');
+                    showPage('home-page');
+                }
+            }
+            
+            // 拍照功能
+            function captureImage() {
+                // 创建一个canvas元素来捕获视频帧
+                const canvas = document.createElement('canvas');
+                canvas.width = cameraPreview.videoWidth;
+                canvas.height = cameraPreview.videoHeight;
+                
+                // 在canvas上绘制当前视频帧
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(cameraPreview, 0, 0, canvas.width, canvas.height);
+                
+                // 停止摄像头
+                if (cameraPreview.srcObject) {
+                    cameraPreview.srcObject.getTracks().forEach(track => {
+                        track.stop();
+                    });
+                }
+                
+                // 模拟批改过程
+                simulateGrading();
+            }
+            
+            // 模拟批改过程
+            function simulateGrading() {
+                // 显示加载动画
+                const loadingToast = document.createElement('div');
+                loadingToast.className = 'fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50';
+                loadingToast.innerHTML = `
+                    <div class="bg-white rounded-lg p-6 flex flex-col items-center">
+                        <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <p class="text-gray-700 font-medium">正在批改作业，请稍候...</p>
+                    </div>
+                `;
+                document.body.appendChild(loadingToast);
+                
+                // 模拟2秒后完成批改
+                setTimeout(() => {
+                    // 移除加载动画
+                    document.body.removeChild(loadingToast);
+                    
+                    // 显示批改结果页面
+                    showPage('result-page');
+                    
+                    // 初始化图表
+                    initCharts();
+                }, 2000);
+            }
+            
+            // 初始化图表
+            function initCharts() {
+                const ctx = document.getElementById('question-type-chart').getContext('2d');
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['拼音', '字形', '古诗词', '阅读理解'],
+                        datasets: [{
+                            label: '正确率',
+                            data: [90, 85, 75, 95],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.6)',
+                                'rgba(76, 175, 80, 0.6)',
+                                'rgba(255, 152, 0, 0.6)',
+                                'rgba(76, 175, 80, 0.6)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(255, 152, 0, 1)',
+                                'rgba(76, 175, 80, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
